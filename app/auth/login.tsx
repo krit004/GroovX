@@ -1,60 +1,61 @@
 import React from 'react';
-import { StyleSheet, View, Image } from 'react-native';
+import { StyleSheet, View, TouchableOpacity, Image } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { useRouter } from 'expo-router';
+import { usePlayer } from '@/context/PlayerContext';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function LoginScreen() {
     const router = useRouter();
+    const { authenticate, token } = usePlayer();
+
+    const handleSpotifyConnect = async () => {
+        await authenticate();
+        // After authentication, redirect to home
+        if (token) {
+            router.replace('/(tabs)');
+        }
+    };
 
     return (
         <View style={styles.container}>
+            {/* Logo Section */}
             <View style={styles.logoContainer}>
                 <View style={styles.soundWave}>
-                    {/* Placeholder for Sound Wave Graphic */}
                     {[1, 2, 3, 2, 1].map((h, i) => (
                         <View key={i} style={[styles.bar, { height: h * 20 }]} />
                     ))}
                 </View>
                 <ThemedText style={styles.logoText}>GROOV.</ThemedText>
+                <ThemedText style={styles.tagline}>
+                    Music-powered running
+                </ThemedText>
             </View>
 
-            <View style={styles.form}>
-                <Input placeholder="Email address" icon="envelope" />
-                <Input placeholder="Password" icon="lock" secureTextEntry />
+            {/* Connect Button */}
+            <View style={styles.buttonContainer}>
+                <TouchableOpacity
+                    style={styles.spotifyButton}
+                    onPress={handleSpotifyConnect}
+                    activeOpacity={0.8}
+                >
+                    <IconSymbol name="music.note" size={24} color="#fff" />
+                    <ThemedText style={styles.spotifyButtonText}>
+                        Connect with Spotify
+                    </ThemedText>
+                </TouchableOpacity>
 
-                <ThemedText style={styles.forgotPass}>Forgot password?</ThemedText>
-
-                <Button title="Log In" onPress={() => router.replace('/(tabs)')} style={{ marginTop: 20 }} />
-                <Button
-                    title="Sign Up"
-                    variant="outline"
-                    onPress={() => router.push('/auth/signup')}
-                    style={{ marginTop: 12, borderColor: '#8B5CF6' }}
-                />
+                <ThemedText style={styles.disclaimer}>
+                    We'll sync music to your running pace using your Spotify Premium account.
+                </ThemedText>
             </View>
 
-            <View style={styles.divider}>
-                <View style={styles.line} />
-                <ThemedText style={styles.orText}>or</ThemedText>
-                <View style={styles.line} />
-            </View>
-
-            <View style={styles.socialButtons}>
-                <Button
-                    title="Continue with Apple"
-                    variant="secondary"
-                    style={styles.socialBtn}
-                    onPress={() => { }}
-                />
-                <Button
-                    title="Continue with Google"
-                    variant="secondary"
-                    style={styles.socialBtn}
-                    onPress={() => { }}
-                />
+            {/* Footer */}
+            <View style={styles.footer}>
+                <ThemedText style={styles.footerText}>
+                    By continuing, you agree to our Terms of Service
+                </ThemedText>
             </View>
         </View>
     );
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
     },
     logoContainer: {
         alignItems: 'center',
-        marginBottom: 48,
+        marginBottom: 64,
     },
     soundWave: {
         flexDirection: 'row',
@@ -83,38 +84,53 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     logoText: {
-        fontSize: 42,
+        fontSize: 48,
         fontWeight: 'bold',
         letterSpacing: 2,
+        color: '#fff',
     },
-    form: {
-        width: '100%',
-    },
-    forgotPass: {
-        color: '#8B5CF6',
-        textAlign: 'right',
+    tagline: {
+        fontSize: 16,
+        color: '#A0A0A0',
         marginTop: 8,
     },
-    divider: {
+    buttonContainer: {
+        width: '100%',
+        alignItems: 'center',
+    },
+    spotifyButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginVertical: 32,
-    },
-    line: {
-        flex: 1,
-        height: 1,
-        backgroundColor: '#333',
-    },
-    orText: {
-        marginHorizontal: 16,
-        color: '#666',
-    },
-    socialButtons: {
+        justifyContent: 'center',
+        backgroundColor: '#1DB954',
+        paddingVertical: 16,
+        paddingHorizontal: 32,
+        borderRadius: 30,
+        width: '100%',
         gap: 12,
     },
-    socialBtn: {
-        backgroundColor: '#111',
-        borderWidth: 1,
-        borderColor: '#333',
-    }
+    spotifyButtonText: {
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: '600',
+    },
+    disclaimer: {
+        color: '#666',
+        fontSize: 13,
+        textAlign: 'center',
+        marginTop: 16,
+        lineHeight: 20,
+        paddingHorizontal: 20,
+    },
+    footer: {
+        position: 'absolute',
+        bottom: 40,
+        left: 24,
+        right: 24,
+    },
+    footerText: {
+        color: '#444',
+        fontSize: 12,
+        textAlign: 'center',
+    },
 });

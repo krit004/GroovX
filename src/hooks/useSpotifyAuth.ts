@@ -1,48 +1,93 @@
-import { useEffect, useState } from 'react';
-import { makeRedirectUri, useAuthRequest, ResponseType } from 'expo-auth-session';
+import { useEffect, useState, useCallback } from 'react';
+import { useAuthRequest, exchangeCodeAsync } from 'expo-auth-session';
 import { SpotifyConfig } from '@/config/SpotifyConfig';
+import { StorageService } from '@/services/StorageService';
 import * as WebBrowser from 'expo-web-browser';
 
 WebBrowser.maybeCompleteAuthSession();
 
-// Generate a stable redirect URI
-// For Expo Go: uses exp://... scheme
-// For development/production builds: uses your custom scheme from app.json
-const redirectUri = makeRedirectUri({
-    scheme: 'groovx',
-    preferLocalhost: false,
-});
-
-// Log the redirect URI so you can add it to Spotify Dashboard
-console.log('🎵 Spotify Redirect URI:', redirectUri);
+// Spotify OAuth discovery document
+const discovery = {
+    authorizationEndpoint: 'https://accounts.spotify.com/authorize',
+    tokenEndpoint: 'https://accounts.spotify.com/api/token',
+};
 
 export function useSpotifyAuth() {
     const [token, setToken] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
+    // Use Authorization Code flow with PKCE
     const [request, response, promptAsync] = useAuthRequest(
         {
             clientId: SpotifyConfig.clientId,
             scopes: SpotifyConfig.scopes,
-            usePKCE: false,
-            redirectUri: redirectUri,
-            responseType: ResponseType.Token,
+            usePKCE: true,
+            redirectUri: SpotifyConfig.redirectUri,
         },
-        {
-            authorizationEndpoint: 'https://accounts.spotify.com/authorize',
-            tokenEndpoint: 'https://accounts.spotify.com/api/token',
-        }
+        discovery
     );
 
+    // Load saved token on mount
     useEffect(() => {
-        if (response?.type === 'success') {
-            const { access_token } = response.params;
-            setToken(access_token);
+        const loadToken = async () => {
+            const savedToken = await StorageService.getSpotifyToken();
+            if (savedToken) {
+                console.log('🔑 Loaded saved Spotify token');
+                setToken(savedToken);
+            }
+            setIsLoading(false);
+        };
+        loadToken();
+    }, []);
+
+    // Handle auth response
+    useEffect(() => {
+        console.log('🎵 Auth Response:', JSON.stringify(response, null, 2));
+
+        if (response?.type === 'success' && response.params.code) {
+            const code = response.params.code;
+            console.log('📝 Got auth code, exchanging for token...');
+
+            exchangeCodeAsync(
+                {
+                    clientId: SpotifyConfig.clientId,
+                    code,
+                    redirectUri: SpotifyConfig.redirectUri,
+                    extraParams: {
+                        code_verifier: request?.codeVerifier || '',
+                    },
+                },
+                discovery
+            )
+                .then(async (tokenResponse) => {
+                    console.log('✅ Got access token:', tokenResponse.accessToken?.substring(0, 20) + '...');
+                    setToken(tokenResponse.accessToken);
+                    // Persist the token
+                    await StorageService.saveSpotifyToken(tokenResponse.accessToken);
+                })
+                .catch((error) => {
+                    console.error('❌ Token exchange error:', error);
+                });
+        } else if (response?.type === 'error') {
+            console.error('❌ Auth error:', response.error);
+        } else if (response?.type === 'dismiss') {
+            console.log('⚠️ Auth was dismissed by user');
         }
     }, [response]);
 
+    // Logout function to clear token and allow re-auth
+    const logout = useCallback(async () => {
+        setToken(null);
+        await StorageService.clearSpotifyToken();
+        console.log('👋 Logged out of Spotify');
+    }, []);
+
     return {
         token,
+        isLoading,
         request,
         promptAsync,
+        response,
+        logout,
     };
 }

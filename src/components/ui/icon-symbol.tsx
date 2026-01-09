@@ -25,8 +25,8 @@ const MAPPING = {
   'envelope': 'mail',
   'phone': 'phone',
   'lock': 'lock',
-  'apple.logo': 'apple', // Requires FontAwesome usually, but let's see if Material has widely supported apple? No. Material doesn't have apple. I might need to just use text or a different library for social icons. For now I'll map it to 'code' as placeholder or just handle social icons separately in the component. Actually, let's map generic auth icons first.
-  'google.logo': 'public', // Placeholder
+  'apple.logo': 'apple',
+  'google.logo': 'public',
   'suit.heart.fill': 'favorite',
   'heart': 'favorite-border',
   'heart.fill': 'favorite',
@@ -43,6 +43,13 @@ const MAPPING = {
   'arrow.down.circle': 'arrow-circle-down',
   'chevron.left': 'chevron-left',
   'chevron.down': 'keyboard-arrow-down',
+  'music.note': 'music-note',
+  'forward.fill': 'skip-next',
+  'backward.fill': 'skip-previous',
+  'headphones': 'headphones',
+  'bluetooth': 'bluetooth',
+  'speaker': 'speaker',
+  'airpods': 'headset',
 };
 
 /**

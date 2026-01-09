@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, ScrollView, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, ScrollView, View, TouchableOpacity, RefreshControl } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/Card';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -11,6 +11,7 @@ export default function AnalyticsScreen() {
   const [runs, setRuns] = React.useState<any[]>([]);
   const [timeRange, setTimeRange] = React.useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [kmView, setKmView] = React.useState<'weekly' | 'monthly'>('weekly');
+  const [refreshing, setRefreshing] = React.useState(false);
 
   // Derived stats
   const totalDistance = runs.reduce((acc, run) => acc + run.distance, 0) / 1000; // km
@@ -27,6 +28,12 @@ export default function AnalyticsScreen() {
     const storedRuns = await StorageService.getRuns();
     setRuns(storedRuns);
   };
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    await loadRuns();
+    setRefreshing(false);
+  }, []);
 
   // Mock data for charts
   const weeklyKmData = [4.2, 6.8, 3.5, 8.2, 5.1, 9.5, 6.3];
@@ -52,9 +59,17 @@ export default function AnalyticsScreen() {
   };
 
   return (
-    <ScrollView 
+    <ScrollView
       style={[styles.container, { backgroundColor }]}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor="#8B5CF6"
+          colors={['#8B5CF6']}
+        />
+      }
     >
       {/* Header */}
       <View style={styles.header}>
@@ -74,16 +89,16 @@ export default function AnalyticsScreen() {
             <IconSymbol name="figure.run" size={20} color="#8B5CF6" />
             <ThemedText style={styles.statLabel}>Kilometres</ThemedText>
           </View>
-          
+
           <ThemedText type="title" style={styles.statMainValue}>
             {totalDistance > 0 ? totalDistance.toFixed(1) : '5.2'}
           </ThemedText>
           <ThemedText style={styles.statUnit}>km</ThemedText>
-          
+
           <ThemedText style={styles.statSubtext}>
             Daily Goal: 10 km
           </ThemedText>
-          
+
           <View style={styles.progressCircle}>
             <ThemedText style={styles.progressText}>52%</ThemedText>
           </View>
@@ -95,16 +110,16 @@ export default function AnalyticsScreen() {
             <IconSymbol name="flame.fill" size={20} color="#8B5CF6" />
             <ThemedText style={styles.statLabel}>Calories Burned</ThemedText>
           </View>
-          
+
           <ThemedText type="title" style={styles.statMainValue}>
             {totalCalories > 0 ? totalCalories : '350'}
           </ThemedText>
           <ThemedText style={styles.statUnit}>kcal</ThemedText>
-          
+
           <ThemedText style={styles.statSubtext}>
             Total today
           </ThemedText>
-          
+
           {/* Mini line chart */}
           <View style={styles.miniChart}>
             <View style={styles.chartLine} />
@@ -120,7 +135,7 @@ export default function AnalyticsScreen() {
         <ThemedText style={styles.chartSubtitle}>
           Last 60 minutes during activity
         </ThemedText>
-        
+
         <View style={styles.dualAxisChart}>
           {/* Y-axis labels */}
           <View style={styles.yAxisLabels}>
@@ -130,14 +145,14 @@ export default function AnalyticsScreen() {
             <ThemedText style={styles.axisLabel}>40</ThemedText>
             <ThemedText style={styles.axisLabel}>0</ThemedText>
           </View>
-          
+
           {/* Chart area */}
           <View style={styles.chartArea}>
             {/* Grid lines */}
             {[0, 1, 2, 3, 4].map((i) => (
               <View key={i} style={styles.gridLine} />
             ))}
-            
+
             {/* Mock chart lines - you would use a real charting library here */}
             <View style={styles.chartOverlay}>
               <ThemedText style={styles.chartPlaceholder}>
@@ -145,7 +160,7 @@ export default function AnalyticsScreen() {
               </ThemedText>
             </View>
           </View>
-          
+
           {/* Right Y-axis labels */}
           <View style={styles.yAxisLabelsRight}>
             <ThemedText style={styles.axisLabel}>8</ThemedText>
@@ -155,14 +170,14 @@ export default function AnalyticsScreen() {
             <ThemedText style={styles.axisLabel}>0</ThemedText>
           </View>
         </View>
-        
+
         {/* X-axis labels */}
         <View style={styles.xAxisLabels}>
           {['8h', '9h', '10h', '11h', '12h', '1h', '2h', '3h'].map((label, i) => (
             <ThemedText key={i} style={styles.xAxisLabel}>{label}</ThemedText>
           ))}
         </View>
-        
+
         {/* Legend */}
         <View style={styles.chartLegend}>
           <View style={styles.legendItem}>
@@ -181,7 +196,7 @@ export default function AnalyticsScreen() {
         <View style={styles.kmHeader}>
           <ThemedText type="subtitle">Kilometres</ThemedText>
           <View style={styles.toggleButtons}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.toggleButton, kmView === 'weekly' && styles.toggleButtonActive]}
               onPress={() => setKmView('weekly')}
             >
@@ -189,7 +204,7 @@ export default function AnalyticsScreen() {
                 Weekly
               </ThemedText>
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.toggleButton, kmView === 'monthly' && styles.toggleButtonActive]}
               onPress={() => setKmView('monthly')}
             >
@@ -199,7 +214,7 @@ export default function AnalyticsScreen() {
             </TouchableOpacity>
           </View>
         </View>
-        
+
         <View style={styles.barChart}>
           {(kmView === 'weekly' ? weeklyKmData : monthlyKmData).map((value, index) => {
             const maxValue = Math.max(...(kmView === 'weekly' ? weeklyKmData : monthlyKmData));
@@ -211,7 +226,7 @@ export default function AnalyticsScreen() {
             );
           })}
         </View>
-        
+
         {kmView === 'weekly' && (
           <View style={styles.barLabels}>
             {days.map((day, i) => (
@@ -226,7 +241,7 @@ export default function AnalyticsScreen() {
         <ThemedText type="subtitle" style={styles.activitiesTitle}>
           Recent Activities
         </ThemedText>
-        
+
         {runs.length === 0 ? (
           <>
             {/* Mock data when no runs */}
@@ -241,7 +256,7 @@ export default function AnalyticsScreen() {
                     {getActivityIcon(activity.type)}
                   </ThemedText>
                 </View>
-                
+
                 <View style={styles.activityDetails}>
                   <ThemedText type="defaultSemiBold" style={styles.activityName}>
                     {activity.type}
@@ -250,7 +265,7 @@ export default function AnalyticsScreen() {
                     {activity.duration} min • {activity.distance} km, {activity.calories} kcal
                   </ThemedText>
                 </View>
-                
+
                 <ThemedText style={styles.activityTime}>
                   {activity.time}
                 </ThemedText>

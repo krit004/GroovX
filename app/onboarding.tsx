@@ -7,7 +7,7 @@ import { StorageService } from '@/services/StorageService';
 
 const GENRES = [
     'pop', 'rock', 'hip-hop', 'edm', 'indie',
-    'metal', 'classical', 'jazz', 'workout', 'r-n-b'
+    'metal', 'classical', 'jazz', 'dance', 'r-n-b'
 ];
 
 export default function OnboardingScreen() {

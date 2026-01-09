@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, ScrollView, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
@@ -10,11 +10,21 @@ export default function VerificationScreen() {
     const router = useRouter();
     const [unit, setUnit] = useState<'kg' | 'lb'>('kg');
     const [heightUnit, setHeightUnit] = useState<'cm' | 'ft'>('cm');
+    const [resending, setResending] = useState(false);
 
     const handleFinish = async () => {
         // Save profile logic here
         await StorageService.saveSettings({ profile_setup: true });
         router.replace('/(tabs)');
+    };
+
+    const handleResendCode = () => {
+        setResending(true);
+        // Simulate sending code
+        setTimeout(() => {
+            setResending(false);
+            Alert.alert('Code Sent', 'A new verification code has been sent to your email.');
+        }, 1500);
     };
 
     return (
@@ -28,7 +38,12 @@ export default function VerificationScreen() {
                 <ThemedText style={styles.sectionTitle}>Verification Code</ThemedText>
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                     <Input placeholder="----" style={{ flex: 1, textAlign: 'center', letterSpacing: 8 }} keyboardType="number-pad" />
-                    <Button title="Resend Code" variant="outline" onPress={() => { }} style={{ width: 120, borderColor: '#333' }} />
+                    <Button
+                        title={resending ? "Sending..." : "Resend Code"}
+                        variant="outline"
+                        onPress={handleResendCode}
+                        style={{ width: 120, borderColor: '#333' }}
+                    />
                 </View>
             </View>
 

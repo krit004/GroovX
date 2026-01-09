@@ -7,7 +7,7 @@
     "icon": "./src/assets/images/icon.png",
     "scheme": "groovx",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "updates": {
       "enabled": true
     },
@@ -18,10 +18,22 @@
         "UIBackgroundModes": [
           "location",
           "audio",
-          "fetch"
+          "fetch",
+          "bluetooth-central",
+          "location",
+          "audio",
+          "fetch",
+          "bluetooth-central"
         ],
         "NSLocationWhenInUseUsageDescription": "GroovX uses your location to track your run distance and pace.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "GroovX tracks your run even when the screen is locked."
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "GroovX tracks your run even when the screen is locked.",
+        "NSBluetoothAlwaysUsageDescription": "GroovX connects to Bluetooth headphones and fitness devices.",
+        "NSBluetoothPeripheralUsageDescription": "GroovX connects to Bluetooth audio devices for music playback.",
+        "NSMicrophoneUsageDescription": "GroovX may use the microphone for voice commands.",
+        "NSCameraUsageDescription": "GroovX uses the camera for profile photos.",
+        "NSPhotoLibraryUsageDescription": "GroovX accesses photos for your profile picture.",
+        "NSSpeechRecognitionUsageDescription": "GroovX uses speech recognition for voice commands.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -33,10 +45,23 @@
         "monochromeImage": "./src/assets/images/android-icon-monochrome.png"
       },
       "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
-        "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_LOCATION"
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.VIBRATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.WAKE_LOCK"
       ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
@@ -59,11 +84,51 @@
           }
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "expo-secure-store",
+      "expo-sensors",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "GroovX needs your location to track runs."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GroovX accesses your photos for profile pictures."
+        }
+      ],
+      [
+        "expo-background-fetch",
+        {
+          "minimumInterval": 3600
+        }
+      ],
+      "expo-task-manager",
+      "expo-asset",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "peripheral",
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "Allow GroovX to connect to Bluetooth devices"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "36ead7a0-11d3-43e8-83c9-d5f5905c717e"
+      }
     }
   }
 }

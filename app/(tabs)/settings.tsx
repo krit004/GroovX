@@ -1,15 +1,32 @@
 import React from 'react';
-import { StyleSheet, ScrollView, View, Switch, TouchableOpacity } from 'react-native';
+import { StyleSheet, ScrollView, View, Switch, TouchableOpacity, Alert } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useRouter } from 'expo-router';
+import { usePlayer } from '@/context/PlayerContext';
 
 export default function SettingsScreen() {
     const backgroundColor = useThemeColor({}, 'background');
     const router = useRouter();
+    const { token, authenticate, logout, userAvatar } = usePlayer();
+
+    const handleSpotifyDisconnect = () => {
+        Alert.alert(
+            'Disconnect Spotify',
+            'Are you sure you want to disconnect your Spotify account?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Disconnect',
+                    style: 'destructive',
+                    onPress: () => logout()
+                },
+            ]
+        );
+    };
 
     // Toggles state setup
     const [bluetooth, setBluetooth] = React.useState(true);
@@ -45,23 +62,85 @@ export default function SettingsScreen() {
                 {renderToggleRow('Bluetooth', bluetooth, setBluetooth)}
                 {renderToggleRow('Spotify', spotify, setSpotify)}
 
-                <View style={styles.serviceRow}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <IconSymbol name="house.fill" size={20} color="#A0A0A0" />
-                        <ThemedText style={{ marginLeft: 8 }}>Smart Watch</ThemedText>
-                    </View>
-                    <ThemedText style={{ color: '#A0A0A0' }}>Connected</ThemedText>
+                {/* Bluetooth Devices Section */}
+                <View style={styles.btSection}>
+                    <ThemedText style={styles.btSectionTitle}>Bluetooth Devices</ThemedText>
+                    <TouchableOpacity
+                        style={styles.scanButton}
+                        onPress={async () => {
+                            if (!bluetooth) {
+                                Alert.alert('Bluetooth Off', 'Please enable Bluetooth to scan for devices.');
+                                return;
+                            }
+                            Alert.alert(
+                                'Bluetooth Scanning',
+                                'Bluetooth device scanning requires a new development build with react-native-ble-plx.\n\nRun: eas build --profile development --platform android',
+                                [{ text: 'OK' }]
+                            );
+                        }}
+                    >
+                        <IconSymbol name="bolt" size={16} color="#8B5CF6" />
+                        <ThemedText style={styles.scanButtonText}>Scan for Devices</ThemedText>
+                    </TouchableOpacity>
                 </View>
 
                 <View style={styles.serviceRow}>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <IconSymbol name="slider.vertical.3" size={20} color="#A0A0A0" />
+                        <IconSymbol name="headphones" size={20} color="#A0A0A0" />
                         <ThemedText style={{ marginLeft: 8 }}>Bluetooth Headset</ThemedText>
                     </View>
                     <View style={styles.badge}>
                         <ThemedText style={{ fontSize: 10, color: '#fff' }}>Not Connected</ThemedText>
                     </View>
                 </View>
+
+                <View style={styles.serviceRow}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <IconSymbol name="heart.fill" size={20} color="#A0A0A0" />
+                        <ThemedText style={{ marginLeft: 8 }}>Heart Rate Monitor</ThemedText>
+                    </View>
+                    <View style={styles.badge}>
+                        <ThemedText style={{ fontSize: 10, color: '#fff' }}>Not Connected</ThemedText>
+                    </View>
+                </View>
+            </Card>
+
+            {/* Spotify Account Section */}
+            <ThemedText type="subtitle" style={styles.sectionTitle}>Spotify Account</ThemedText>
+            <Card>
+                {token ? (
+                    <View>
+                        <View style={styles.serviceRow}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <IconSymbol name="music.note" size={20} color="#1DB954" />
+                                <ThemedText style={{ marginLeft: 8 }}>Connected</ThemedText>
+                            </View>
+                            <View style={[styles.badge, { backgroundColor: '#1DB954' }]}>
+                                <ThemedText style={{ fontSize: 10, color: '#fff' }}>Active</ThemedText>
+                            </View>
+                        </View>
+                        <Button
+                            title="Disconnect Spotify"
+                            variant="secondary"
+                            onPress={handleSpotifyDisconnect}
+                        />
+                    </View>
+                ) : (
+                    <View>
+                        <View style={styles.serviceRow}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <IconSymbol name="music.note" size={20} color="#A0A0A0" />
+                                <ThemedText style={{ marginLeft: 8 }}>Not Connected</ThemedText>
+                            </View>
+                        </View>
+                        <Button
+                            title="Connect Spotify"
+                            onPress={authenticate}
+                            style={{ backgroundColor: '#1DB954' }}
+                            textColor="#000"
+                        />
+                    </View>
+                )}
             </Card>
 
             <Button title="+ Add Device" style={{ marginTop: 16, marginBottom: 32 }} />
@@ -156,5 +235,31 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginTop: 8,
         marginBottom: 24,
-    }
+    },
+    btSection: {
+        marginTop: 8,
+        marginBottom: 16,
+        paddingTop: 12,
+        borderTopWidth: 1,
+        borderTopColor: '#2A2A2A',
+    },
+    btSectionTitle: {
+        fontSize: 14,
+        color: '#8B5CF6',
+        fontWeight: '600',
+        marginBottom: 12,
+    },
+    scanButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#2A2A2A',
+        paddingVertical: 12,
+        borderRadius: 10,
+        gap: 8,
+    },
+    scanButtonText: {
+        color: '#8B5CF6',
+        fontWeight: '600',
+    },
 });

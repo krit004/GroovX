@@ -1,18 +1,18 @@
-import { makeRedirectUri } from 'expo-auth-session';
+// Hardcoded redirect URI - must match EXACTLY what's in Spotify Dashboard
+// For development builds, use the custom scheme from app.json
+export const REDIRECT_URI = 'groovx://redirect';
 
-// Generate redirect URI dynamically for consistency
-// For development builds with custom scheme: groovx://
-// For Expo Go: exp://192.168.x.x:8081
-export const redirectUri = makeRedirectUri({
-    scheme: 'groovx',
-    preferLocalhost: false,
-});
+// Log on import so you can verify
+console.log('🎵 Spotify Redirect URI:', REDIRECT_URI);
 
 export const SpotifyConfig = {
     clientId: '2ddd1fc2437e43aca6f6d3e677e578d4',
     scopes: [
         'user-read-email',
-        'user-top-read', // For getting top artists
+        'user-top-read',
+        'user-read-recently-played',
+        'user-library-read',      // Check if tracks are liked
+        'user-library-modify',    // Save/unsave tracks
         'playlist-read-private',
         'playlist-modify-public',
         'user-read-playback-state',
@@ -21,6 +21,5 @@ export const SpotifyConfig = {
         'streaming',
         'app-remote-control',
     ],
-    // This is dynamically generated - check console for the actual value
-    redirectUri,
+    redirectUri: REDIRECT_URI,
 };

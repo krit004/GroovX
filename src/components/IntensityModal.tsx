@@ -3,6 +3,8 @@ import { StyleSheet, View, Modal, TouchableOpacity, TouchableWithoutFeedback } f
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { BlurView } from 'expo-blur';
+import { Haptic } from '@/hooks/useHaptics';
+import { INTENSITY_CONFIGS } from '@/services/MusicEngine';
 
 interface IntensityModalProps {
     visible: boolean;
@@ -11,6 +13,11 @@ interface IntensityModalProps {
 }
 
 export function IntensityModal({ visible, onClose, onSelectIntensity }: IntensityModalProps) {
+    const handleSelect = async (level: 'low' | 'medium' | 'high') => {
+        await Haptic.medium();
+        onSelectIntensity(level);
+    };
+
     return (
         <Modal
             animationType="fade"
@@ -23,29 +30,29 @@ export function IntensityModal({ visible, onClose, onSelectIntensity }: Intensit
                     <TouchableWithoutFeedback>
                         <View style={styles.modalContent}>
                             <ThemedText type="subtitle" style={styles.title}>Select Your Mood</ThemedText>
-                            <ThemedText style={styles.subtitle}>Our AI will match the music BPM to your pace.</ThemedText>
+                            <ThemedText style={styles.subtitle}>Smart tempo-matching will sync music BPM to your pace.</ThemedText>
 
-                            <TouchableOpacity style={[styles.option, styles.low]} onPress={() => onSelectIntensity('low')}>
+                            <TouchableOpacity style={[styles.option, styles.low]} onPress={() => handleSelect('low')}>
                                 <View style={styles.iconContainer}><IconSymbol name="speed" size={24} color="#fff" /></View>
                                 <View>
                                     <ThemedText type="defaultSemiBold">Relaxing / Warmup</ThemedText>
-                                    <ThemedText style={styles.bpm}>110-130 BPM</ThemedText>
+                                    <ThemedText style={styles.bpm}>{INTENSITY_CONFIGS.low.bpmRange.min}-{INTENSITY_CONFIGS.low.bpmRange.max} BPM</ThemedText>
                                 </View>
                             </TouchableOpacity>
 
-                            <TouchableOpacity style={[styles.option, styles.medium]} onPress={() => onSelectIntensity('medium')}>
+                            <TouchableOpacity style={[styles.option, styles.medium]} onPress={() => handleSelect('medium')}>
                                 <View style={styles.iconContainer}><IconSymbol name="bolt" size={24} color="#fff" /></View>
                                 <View>
                                     <ThemedText type="defaultSemiBold">Steady Pace</ThemedText>
-                                    <ThemedText style={styles.bpm}>130-150 BPM</ThemedText>
+                                    <ThemedText style={styles.bpm}>{INTENSITY_CONFIGS.medium.bpmRange.min}-{INTENSITY_CONFIGS.medium.bpmRange.max} BPM</ThemedText>
                                 </View>
                             </TouchableOpacity>
 
-                            <TouchableOpacity style={[styles.option, styles.high]} onPress={() => onSelectIntensity('high')}>
+                            <TouchableOpacity style={[styles.option, styles.high]} onPress={() => handleSelect('high')}>
                                 <View style={styles.iconContainer}><IconSymbol name="flame.fill" size={24} color="#fff" /></View>
                                 <View>
                                     <ThemedText type="defaultSemiBold">High Intensity</ThemedText>
-                                    <ThemedText style={styles.bpm}>150+ BPM</ThemedText>
+                                    <ThemedText style={styles.bpm}>{INTENSITY_CONFIGS.high.bpmRange.min}+ BPM</ThemedText>
                                 </View>
                             </TouchableOpacity>
                         </View>
